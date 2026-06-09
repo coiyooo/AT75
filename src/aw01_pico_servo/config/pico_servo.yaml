@@ -1,0 +1,21 @@
+pico_to_servo_node:
+  ros__parameters:
+    udp_ip: "0.0.0.0"
+    udp_port: 5005
+    servo_topic: "/servo_node/delta_twist_cmds"
+    frame_id: "eeflink"
+
+    publish_rate: 50.0
+    max_linear_speed: 0.15
+    linear_scale: 3.0
+    deadzone: 0.001
+    timeout_sec: 0.3
+    trigger_threshold: 0.6
+
+    map_x_from: "dx"
+    map_y_from: "dy"
+    map_z_from: "dz"
+
+    sign_x: -1.0
+    sign_y: -1.0
+    sign_z: -1.0

@@ -1,0 +1,81 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+    <xacro:macro name="AT75_left_arm_ros2_control" params="name initial_positions_file">
+        <xacro:property name="initial_positions" value="${load_yaml(initial_positions_file)['initial_positions']}"/>
+        <xacro:property name="motors_param" value="${xacro.load_yaml('$(find at75_moveit_config)/config/motors.yaml')}"/>
+        <ros2_control name="${name}" type="system">
+            <hardware>
+                <!-- By default, set up controllers for simulation. This won't work on real hardware -->
+                <plugin>at75_cannode_hw/AT75CanopenSystem</plugin>
+                
+                
+
+                <param name="can_interface">${motors_param['hardware']['can_interface']}</param>
+                <param name="control_mode">${motors_param['hardware']['control_mode']}</param>
+                <param name="sync">${motors_param['hardware']['sync']}</param>
+                <param name="cycle_ms">${motors_param['hardware']['cycle_ms']}</param>
+
+                <param name="node_ids">${motors_param['joints']['node_ids']}</param>
+                <param name="signs">${motors_param['joints']['signs']}</param>
+                <param name="zero_plus">${motors_param['joints']['zero_plus']}</param>
+                <param name="counts_per_rad">${motors_param['joints']['counts_per_rad']}</param>
+
+                <param name="torque_signs">${motors_param['cst']['torque_signs']}</param>
+                <param name="torque_units_per_nm">${motors_param['cst']['torque_units_per_nm']}</param>
+                <param name="max_torque_nm">${motors_param['cst']['max_torque_nm']}</param>
+
+            </hardware>
+            <joint name="Joint_1">
+
+                <command_interface name="position"/>
+                <state_interface name="position">
+                  <param name="initial_value">${initial_positions['Joint_1']}</param>
+                </state_interface>
+                <state_interface name="velocity"/>
+            </joint>
+            <joint name="Joint_2">
+                <command_interface name="position"/>
+                <state_interface name="position">
+                  <param name="initial_value">${initial_positions['Joint_2']}</param>
+                </state_interface>
+                <state_interface name="velocity"/>
+            </joint>
+            <joint name="Joint_3">
+                <command_interface name="position"/>
+                <state_interface name="position">
+                  <param name="initial_value">${initial_positions['Joint_3']}</param>
+                </state_interface>
+                <state_interface name="velocity"/>
+            </joint>
+            <joint name="Joint_4">
+                <command_interface name="position"/>
+                <state_interface name="position">
+                  <param name="initial_value">${initial_positions['Joint_4']}</param>
+                </state_interface>
+                <state_interface name="velocity"/>
+            </joint>
+            <joint name="Joint_5">
+                <command_interface name="position"/>
+                <state_interface name="position">
+                  <param name="initial_value">${initial_positions['Joint_5']}</param>
+                </state_interface>
+                <state_interface name="velocity"/>
+            </joint>
+            <joint name="Joint_6">
+                <command_interface name="position"/>
+                <state_interface name="position">
+                  <param name="initial_value">${initial_positions['Joint_6']}</param>
+                </state_interface>
+                <state_interface name="velocity"/>
+            </joint>
+            <joint name="Joint_7">
+                <command_interface name="position"/>
+                <state_interface name="position">
+                  <param name="initial_value">${initial_positions['Joint_7']}</param>
+                </state_interface>
+                <state_interface name="velocity"/>
+            </joint>
+
+        </ros2_control>
+    </xacro:macro>
+</robot>

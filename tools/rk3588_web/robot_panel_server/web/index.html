@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>RK3588 机器人控制台</title>
+    <!-- 引入 Lucide 图标库 CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="/web/style.css">
+</head>
+<body>
+    <!-- 顶部状态栏: 固定显示 AT75 单控设备 -->
+    <header class="system-header" id="system_header">
+        <div class="brand">
+            <i data-lucide="cpu" class="icon-brand"></i>
+            <div>
+                <h1>RK3588 ROBOT PANEL</h1>
+                <span class="version-tag">SYSTEM v1.2</span>
+            </div>
+        </div>
+        
+        <!-- 左上角只读设备控制卡片 -->
+        <div class="device-info-card">
+            <div class="info-title">
+                <i data-lucide="target" class="text-orange"></i>
+                <span>当前控制对象</span>
+            </div>
+            <div class="info-body">
+                <span class="device-name">AT75 左臂控制器</span>
+                <div class="device-meta font-mono">
+                    <span class="meta-item">ID：<b class="text-orange">AT75_LEFT_ARM</b></span>
+                    <span class="meta-item">IP：<b class="text-yellow">192.168.1.51</b></span>
+                    <span class="meta-item">Controller：<b class="text-muted">/at75_left_arm_controller/joint_trajectory</b></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="header-status">
+            <span class="header-device-badge"><i data-lucide="cpu"></i> DEVICE: AT75_LEFT_ARM</span>
+            <span class="header-ip-badge"><i data-lucide="network"></i> IP: 192.168.1.51</span>
+            <span id="connIndicator" class="status-badge offline">
+                <i class="dot"></i> <span class="text">OFFLINE</span>
+            </span>
+        </div>
+    </header>
+
+    <main class="main-container">
+        <!-- 左侧：工作状态监测与实时关节反馈 (32%) -->
+        <section class="left-panel">
+            <!-- 运行状态监控 -->
+            <div class="card status-card" id="status_card">
+                <div class="card-header">
+                    <i data-lucide="activity"></i>
+                    <h2>RK3588 状态监测</h2>
+                </div>
+                <div class="card-body">
+                    <div class="status-grid">
+                        <div class="status-item">
+                            <span class="label">工作控制模式</span>
+                            <span id="stateMode" class="value text-warning font-mono">IDLE</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="label">ROS2 Humble 环境</span>
+                            <span id="stateRos" class="value badge status-unknown">UNKNOWN</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="label">通信控制器状态</span>
+                            <span id="stateCtrl" class="value badge status-unknown">UNKNOWN</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="label">伺服电机力矩使能</span>
+                            <span id="stateMotor" class="value badge status-unknown">UNKNOWN</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="label">安全电气急停锁</span>
+                            <span id="stateEstop" class="value badge status-normal">NORMAL</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 当前关节姿态进度显示 -->
+            <div class="card joints-card" id="joints_card">
+                <div class="card-header">
+                    <i data-lucide="git-commit"></i>
+                    <h2>多自由度位置量反馈</h2>
+                    <button class="btn btn-sm btn-outline-default" onclick="readCurrentJoints(true)" title="立即刷新关节角">
+                        <i data-lucide="refresh-cw"></i>
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div class="joints-indicator-list">
+                        <!-- J1 to J7 Progress tracks -->
+                        <div class="joint-prog-item">
+                            <div class="joint-info">
+                                <span class="j-name">Joint 1</span>
+                                <span class="j-val text-yellow" id="angleVal_1">0.00°</span>
+                            </div>
+                            <div class="progress-bar-container">
+                                <div class="progress-bar" id="angleBar_1" style="width: 50%;"></div>
+                            </div>
+                            <div class="joint-limits">[-170°, 170°]</div>
+                        </div>
+
+                        <div class="joint-prog-item">
+                            <div class="joint-info">
+                                <span class="j-name">Joint 2</span>
+                                <span class="j-val text-yellow" id="angleVal_2">0.00°</span>
+                            </div>
+                            <div class="progress-bar-container">
+                                <div class="progress-bar" id="angleBar_2" style="width: 50%;"></div>
+                            </div>
+                            <div class="joint-limits">[-120°, 120°]</div>
+                        </div>
+
+                        <div class="joint-prog-item">
+                            <div class="joint-info">
+                                <span class="j-name">Joint 3</span>
+                                <span class="j-val text-yellow" id="angleVal_3">0.00°</span>
+                            </div>
+                            <div class="progress-bar-container">
+                                <div class="progress-bar" id="angleBar_3" style="width: 50%;"></div>
+                            </div>
+                            <div class="joint-limits">[-170°, 170°]</div>
+                        </div>
+
+                        <div class="joint-prog-item">
+                            <div class="joint-info">
+                                <span class="j-name">Joint 4</span>
+                                <span class="j-val text-yellow" id="angleVal_4">0.00°</span>
+                            </div>
+                            <div class="progress-bar-container">
+                                <div class="progress-bar" id="angleBar_4" style="width: 50%;"></div>
+                            </div>
+                            <div class="joint-limits">[-120°, 120°]</div>
+                        </div>
+
+                        <div class="joint-prog-item">
+                            <div class="joint-info">
+                                <span class="j-name">Joint 5</span>
+                                <span class="j-val text-yellow" id="angleVal_5">0.00°</span>
+                            </div>
+                            <div class="progress-bar-container">
+                                <div class="progress-bar" id="angleBar_5" style="width: 50%;"></div>
+                            </div>
+                            <div class="joint-limits">[-170°, 170°]</div>
+                        </div>
+
+                        <div class="joint-prog-item">
+                            <div class="joint-info">
+                                <span class="j-name">Joint 6</span>
+                                <span class="j-val text-yellow" id="angleVal_6">0.00°</span>
+                            </div>
+                            <div class="progress-bar-container">
+                                <div class="progress-bar" id="angleBar_6" style="width: 50%;"></div>
+                            </div>
+                            <div class="joint-limits">[-120°, 120°]</div>
+                        </div>
+
+                        <div class="joint-prog-item">
+                            <div class="joint-info">
+                                <span class="j-name">Joint 7</span>
+                                <span class="j-val text-yellow" id="angleVal_7">0.00°</span>
+                            </div>
+                            <div class="progress-bar-container">
+                                <div class="progress-bar" id="angleBar_7" style="width: 50%;"></div>
+                            </div>
+                            <div class="joint-limits">[-175°, 175°]</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 右侧：控制动作网格与后台调试日志 (68%) -->
+        <section class="right-panel">
+            <div class="bento-grid">
+                
+                <!-- 1. 重力补偿启动队列 (流程卡) -->
+                <div class="card bento-col-2" id="gravity_card">
+                    <div class="card-header border-gravity">
+                        <i data-lucide="feather" class="text-orange"></i>
+                        <h2>1. 重力补偿启动模式</h2>
+                        <span class="panel-pill bg-panel border-soft">引力前馈 / Zero-G</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="guide-steps">
+                            <div class="step-line" id="stepMarker_line"></div>
+                            <div class="step-node active" id="step_1">
+                                <span class="num">1</span>
+                                <span class="note">上电使能</span>
+                            </div>
+                            <div class="step-node" id="step_2">
+                                <span class="num">2</span>
+                                <span class="note">零偏标定</span>
+                            </div>
+                            <div class="step-node" id="step_3">
+                                <span class="num">3</span>
+                                <span class="note">激活拖拽</span>
+                            </div>
+                        </div>
+                        
+                        <div class="button-group flex-wrap">
+                            <button id="btnEnableMotor" class="btn btn-orange flex-grow btn-large" onclick="powerOnMotor()">
+                                <i data-lucide="shield-check"></i> 上电使能松闸
+                            </button>
+                            <button id="btnPrepareGravity" class="btn btn-outline-yellow flex-grow btn-large" onclick="prepareGravity()">
+                                <i data-lucide="sliders-horizontal"></i> 标零准备流程
+                            </button>
+                            <button id="btnStartGravity" class="btn btn-orange flex-grow btn-large" onclick="startGravityComp()">
+                                <i data-lucide="motion-play"></i> 激活重力补偿
+                            </button>
+                        </div>
+                        <div class="button-group mt-3 flex-wrap">
+                            <button id="btnStopGravity" class="btn btn-outline-default flex-grow" onclick="stopGravityComp()">
+                                <i data-lucide="circle-stop"></i> 退出重力跟随
+                            </button>
+                            <button id="btnDisableMotor" class="btn btn-outline-default flex-grow text-dim" onclick="powerOffMotor()">
+                                <i data-lucide="power"></i> 伺服卸荷锁死
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. PICO 遥控遥操作 (手控制网) -->
+                <div class="card" id="teleop_card">
+                    <div class="card-header border-teleop">
+                        <i data-lucide="vr-headset" class="text-yellow"></i>
+                        <h2>2. PICO 遥操模式</h2>
+                    </div>
+                    <div class="card-body flex-col justify-between">
+                        <p class="card-explanation text-muted">
+                            接收三维空间位姿信号。MoveIt 与底层控制模块联动，提供实时空间平移和定向前馈。
+                        </p>
+                        <div class="teleop-status-badge border-soft font-mono">
+                            <i data-lucide="radio" class="pulse-icon"></i>
+                            <span>UDP 侦听端口: <b class="text-yellow">9005</b></span>
+                        </div>
+                        <div class="button-group-vertical mt-auto">
+                            <button id="btnStartTeleop" class="btn btn-orange btn-large w-full" onclick="startTeleop()">
+                                <i data-lucide="play-circle"></i> 启动遥操作链路
+                            </button>
+                            <button id="btnStopTeleop" class="btn btn-outline-default w-full mt-2" onclick="stopTeleop()">
+                                <i data-lucide="circle-stop"></i> 强制切断遥操
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. 七关节精细数值输入定位 (Joint manual) -->
+                <div class="card bento-col-2" id="manual_card">
+                    <div class="card-header border-manual">
+                        <i data-lucide="sliders" class="text-orange"></i>
+                        <h2>3. 七关节单独数值输入模式</h2>
+                        <span class="panel-pill bg-panel border-soft text-yellow">Joint Servo</span>
+                    </div>
+                    <div class="card-body">
+                        <!-- 7 关节深灰卡片输入区 -->
+                        <div class="joint-input-grid">
+                            <!-- J1 -->
+                            <div class="joint-input-cell" id="joint_cell_1">
+                                <div class="cell-header">
+                                    <span class="cell-title">Joint 1</span>
+                                    <span class="limit-info">[-170°, 170°]</span>
+                                </div>
+                                <input type="number" id="degInput_1" value="0" oninput="validateInputBounds(1)">
+                                <div class="current-track">当前: <span class="cur-val" id="curLabel_1">0.00°</span></div>
+                            </div>
+                            <!-- J2 -->
+                            <div class="joint-input-cell" id="joint_cell_2">
+                                <div class="cell-header">
+                                    <span class="cell-title">Joint 2</span>
+                                    <span class="limit-info">[-120°, 120°]</span>
+                                </div>
+                                <input type="number" id="degInput_2" value="15" oninput="validateInputBounds(2)">
+                                <div class="current-track">当前: <span class="cur-val" id="curLabel_2">0.00°</span></div>
+                            </div>
+                            <!-- J3 -->
+                            <div class="joint-input-cell" id="joint_cell_3">
+                                <div class="cell-header">
+                                    <span class="cell-title">Joint 3</span>
+                                    <span class="limit-info">[-170°, 170°]</span>
+                                </div>
+                                <input type="number" id="degInput_3" value="-20" oninput="validateInputBounds(3)">
+                                <div class="current-track">当前: <span class="cur-val" id="curLabel_3">0.00°</span></div>
+                            </div>
+                            <!-- J4 -->
+                            <div class="joint-input-cell" id="joint_cell_4">
+                                <div class="cell-header">
+                                    <span class="cell-title">Joint 4</span>
+                                    <span class="limit-info">[-120°, 120°]</span>
+                                </div>
+                                <input type="number" id="degInput_4" value="30" oninput="validateInputBounds(4)">
+                                <div class="current-track">当前: <span class="cur-val" id="curLabel_4">0.00°</span></div>
+                            </div>
+                            <!-- J5 -->
+                            <div class="joint-input-cell" id="joint_cell_5">
+                                <div class="cell-header">
+                                    <span class="cell-title">Joint 5</span>
+                                    <span class="limit-info">[-170°, 170°]</span>
+                                </div>
+                                <input type="number" id="degInput_5" value="0" oninput="validateInputBounds(5)">
+                                <div class="current-track">当前: <span class="cur-val" id="curLabel_5">0.00°</span></div>
+                            </div>
+                            <!-- J6 -->
+                            <div class="joint-input-cell" id="joint_cell_6">
+                                <div class="cell-header">
+                                    <span class="cell-title">Joint 6</span>
+                                    <span class="limit-info">[-120°, 120°]</span>
+                                </div>
+                                <input type="number" id="degInput_6" value="45" oninput="validateInputBounds(6)">
+                                <div class="current-track">当前: <span class="cur-val" id="curLabel_6">0.00°</span></div>
+                            </div>
+                            <!-- J7 -->
+                            <div class="joint-input-cell" id="joint_cell_7">
+                                <div class="cell-header">
+                                    <span class="cell-title">Joint 7</span>
+                                    <span class="limit-info">[-175°, 175°]</span>
+                                </div>
+                                <input type="number" id="degInput_7" value="0" oninput="validateInputBounds(7)">
+                                <div class="current-track">当前: <span class="cur-val" id="curLabel_7">0.00°</span></div>
+                            </div>
+                        </div>
+
+                        <!-- 持续时间与单位提示 -->
+                        <div class="control-row-extra mt-3 border-soft">
+                            <div class="duration-input">
+                                <label for="inputDuration">过渡运动耗时 (Duration): </label>
+                                <input type="number" id="inputDuration" value="3.0" min="0.5" step="0.5"> 秒
+                            </div>
+                            <div class="unit-toggle">
+                                <span class="label text-muted">当前单位制:</span>
+                                <span class="text-yellow font-mono">DEG (度数坐标)</span>
+                            </div>
+                        </div>
+
+                        <div class="button-group mt-3 flex-wrap">
+                            <button class="btn btn-outline-default" onclick="readCurrentJoints(true)">
+                                <i data-lucide="copy"></i> 同步当前位置
+                            </button>
+                            <button class="btn btn-outline-yellow" onclick="triggerHomePosition()">
+                                <i data-lucide="home"></i> 一键归 Home
+                            </button>
+                            <button id="btnSendJoints" class="btn btn-orange flex-grow btn-large" onclick="confirmAndSendJoints()">
+                                <i data-lucide="send"></i> 发送轨迹指令
+                            </button>
+                            <button class="btn btn-outline-default text-red" onclick="stopJointMovement()">
+                                <i data-lucide="square"></i> 点停
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. 急停 / 停止全部安全控制卡 -->
+                <div class="card security-card" id="security_card">
+                    <div class="card-header border-danger">
+                        <i data-lucide="triangle-alert" class="text-red"></i>
+                        <h2>4. 紧急防线</h2>
+                    </div>
+                    <div class="card-body flex-col justify-between">
+                        <div class="quick-notice bg-red-subtle text-red border-soft font-sm">
+                            <i data-lucide="info"></i>
+                            警告: 急停强断电机力矩卸荷并拉起所有抱闸。无法撤回！
+                        </div>
+                        <div class="button-group-vertical mt-3">
+                            <button class="btn btn-danger btn-large w-full py-4 tactile-danger" onclick="triggerEmergencyStop()">
+                                <i data-lucide="octagon-alert"></i> 🚨 强断物理急停 (E-STOP)
+                            </button>
+                            <button id="btnResetEstop" class="btn btn-outline-yellow w-full mt-2" onclick="resetEmergencyLock()" disabled>
+                                <i data-lucide="check-square"></i> 解除急停闭锁
+                            </button>
+                            <button class="btn btn-outline-default text-red w-full mt-2" onclick="stopAllControllers()">
+                                <i data-lucide="circle-stop"></i> 停止全部控制 / 释放总控
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 5. 状态反馈与多模式日志窗口 -->
+                <div class="card bento-col-3 logger-card" id="logger_card">
+                    <div class="card-header border-soft">
+                        <div class="logger-title">
+                            <i data-lucide="terminal"></i>
+                            <h2>指令反馈与后台进程日志终端</h2>
+                        </div>
+                        <div class="logger-actions">
+                            <button class="btn btn-sm btn-outline-yellow" onclick="fetchModeLogs('teleop')">
+                                <i data-lucide="file-text"></i> 查看遥操日志
+                            </button>
+                            <button class="btn btn-sm btn-outline-orange" onclick="fetchModeLogs('gravity')">
+                                <i data-lucide="file-text"></i> 查看重力补偿日志
+                            </button>
+                            <button class="btn btn-sm btn-outline-default text-muted" onclick="clearLogs()">
+                                清空
+                            </button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div id="terminalLog" class="terminal-view">
+                            <div class="sys-log-line font-mono"><span class="log-time">[00:00:00]</span> [SYSTEM] Tablet warning console initialized. Standing by for RK3588 signals...</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <!-- 确认发射浮层 Modal -->
+    <div class="modal-overlay" id="confirmModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <i data-lucide="alert-triangle" class="text-yellow"></i>
+                <h3>提示: 即将分发 7-DOF 轨迹位置</h3>
+            </div>
+            <div class="modal-body">
+                <p>确认将 7 轴目标参数指令下发给设备：<b><span id="labelRobotActive" class="text-orange">AT75_LEFT_ARM</span></b> 话题。请核验行进包络面是否安全空旷：</p>
+                <div class="modal-comparison border-soft">
+                    <div class="joint-comp-col">
+                        <span class="title">当前姿态</span>
+                        <div id="modalCurrAngle" class="text-muted">...</div>
+                    </div>
+                    <div class="arrow text-yellow"><i data-lucide="chevrons-right"></i></div>
+                    <div class="joint-comp-col color-target">
+                        <span class="title">目标姿态</span>
+                        <div id="modalTargetAngle" class="text-orange">...</div>
+                    </div>
+                </div>
+                <div class="duration-highlight mt-2 border-soft">
+                    规划过渡时间为：<b><span id="modalDurationVal" class="text-yellow">3.0</span></b> 秒。
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline-default" onclick="closeConfirmModal()">放弃分发</button>
+                <button class="btn btn-orange" onclick="executeTrajectoryDispatch()">安全发射</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 顶层全局 Toast 提示器 -->
+    <div class="global-toast" id="globalToast">Notification message</div>
+
+    <script src="/web/app.js"></script>
+</body>
+</html>

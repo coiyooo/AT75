@@ -1,0 +1,18 @@
+[
+  {
+    "id": "AT75_LEFT_ARM",
+    "name": "AT75 左臂控制器",
+    "ip": "192.168.1.51",
+    "port": 8000,
+    "controller_topic": "/at75_left_arm_group_controller/joint_trajectory"
+    "joint_names": [
+      "Joint_1",
+      "Joint_2",
+      "Joint_3",
+      "Joint_4",
+      "Joint_5",
+      "Joint_6",
+      "Joint_7"
+    ]
+  }
+]

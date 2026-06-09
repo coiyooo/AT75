@@ -1,0 +1,6 @@
+{
+  "name": "RK3588 Robot Web Panel",
+  "description": "RK3588 Web Control Server & ROS2 Joint/Gravity/Teleop tablet upper computer interface.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

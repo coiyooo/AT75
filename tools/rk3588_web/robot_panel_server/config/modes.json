@@ -1,0 +1,11 @@
+{
+  "states": {
+    "IDLE": "待机状态 / 停止安全释放",
+    "MOTOR_ENABLED": "电机已使能 / 正确通信中",
+    "GRAVITY_READY": "重力补偿准备就绪",
+    "GRAVITY_COMP": "重力补偿运行中",
+    "TELEOP": "遥操作激活 / MoveIt Servo 控制中",
+    "JOINT_MANUAL": "手动单关节控制中",
+    "FAULT": "系统故障 / 紧急停止已按下"
+  }
+}

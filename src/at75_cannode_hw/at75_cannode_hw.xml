@@ -1,0 +1,10 @@
+<library path="at75_cannode_hw">
+  <class
+    name="at75_cannode_hw/AT75CanopenSystem"
+    type="at75_cannode_hw::AT75CanopenSystem"
+    base_class_type="hardware_interface::SystemInterface">
+    <description>
+      AT75 CANopen CSP hardware interface for ros2_control
+    </description>
+  </class>
+</library>

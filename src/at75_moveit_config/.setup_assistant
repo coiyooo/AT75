@@ -1,0 +1,25 @@
+moveit_setup_assistant_config:
+  urdf:
+    package: at75_description
+    relative_path: urdf/AT75_V1.urdf.xacro
+  srdf:
+    relative_path: config/AT75_left_arm.srdf
+  package_settings:
+    author_name: z
+    author_email: ls1263871081@gmail.com
+    generated_timestamp: 1780542058
+  control_xacro:
+    command:
+      - position
+    state:
+      - position
+      - velocity
+  modified_urdf:
+    xacros:
+      - control_xacro
+  control_xacro:
+    command:
+      - position
+    state:
+      - position
+      - velocity
